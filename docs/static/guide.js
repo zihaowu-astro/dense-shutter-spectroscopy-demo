@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const SEEN_KEY = 'dss.guide.v30';
+  const SEEN_KEY = 'dss.guide.v35';
   let runsInfo = null;
   fetch('/api/runs').then((r) => r.json()).then((j) => { runsInfo = j; }).catch(() => {});
   function detSnr() {
@@ -34,27 +34,25 @@
     },
     {
       target: () => [elRect('#detViewSeg'), elRect('#detFig')], tab: 'detector', title: 'All detected lines', enter: detectorLines,
-      body: () => `<p>Every emission line detected at S/N &gt; ${detSnr()}, colour-coded by flux.</p>`,
+      body: () => `<p>Every emission line detected at S/N &gt; ${detSnr()}, color-coded by flux.</p>`,
     },
     {
       target: SPEC_2D, tab: 'spectra', title: 'Detected lines for the source', enter: () => demo('lines'),
-      body: `<p>Lines of this source align across gratings. Lines of other sources shift between gratings and sit off the
-        trace in the cross-dispersion direction.</p>`,
+      body: `<p>Real lines appear consistently across gratings, while lines of other sources do not.</p>`,
     },
     {
       target: STRIPS, near: () => anchor, tab: 'spectra', title: 'Lines of other sources', enter: () => demo('mark'),
-      body: `<p>Click a line of another source to mark that source in magenta, in the spectra, the table and the MSA
-        map.</p>`,
+      body: `<p>Click a contaminant line to show its source.</p>`,
     },
     {
       target: SPEC_2D, tab: 'spectra', title: '2D spectra', enter: () => demo('data'),
-      body: `<p>The 2D spectra of the source in each grating, with the 1D spectrum on top. Lines of this source are marked
-        in red.</p>`,
+      body: `<p>The simulated 2D spectra. Lines from other sources are offset from the trace.</p>
+        <p>Lines of this source are marked in red.</p>`,
     },
     {
       target: STRIPS, near: () => anchor, tab: 'spectra', title: 'Zoom in', enter: () => demo('zoom'),
-      body: `<p>Drag across a line to zoom in. Hα of this source falls at the same wavelength in every grating.
-        Double-click to zoom out.</p>`,
+      body: `<p>A real line falls at the same wavelength in every grating.</p>
+        <p>Drag across a line to zoom in. Double-click to zoom out.</p>`,
     },
   ];
 
