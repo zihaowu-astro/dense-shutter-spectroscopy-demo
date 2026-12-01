@@ -1,6 +1,6 @@
 # Dense-shutter spectroscopy demo
 
-Interactive demo of line identification in dense-shutter spectroscopy with JWST/NIRSpec ([Wu et al. 2026](https://arxiv.org/abs/2609.35423)).
+Interactive demo of line identification in dense-shutter spectroscopy with JWST/NIRSpec.
 
 **Live demo:** https://zihaowu-astro.github.io/dense-shutter-spectroscopy-demo/
 
