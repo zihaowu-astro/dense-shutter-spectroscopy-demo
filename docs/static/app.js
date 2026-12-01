@@ -91,7 +91,7 @@
     srcId: null, payload: null, solIdx: 0, specKinds: [], specDirty: false, detDirty: false,
     fetchTimer: null, fetchCtl: null,
     tab: 'spectra', cfg: CONFIGS[0],
-    truth: true, showTrace: true, maskOthers: false, specView: 'data', detMode: 'data', undetLines: true, undetData: false, detView: 'original', detShowSel: false, showLines: true, showLabels: true, showTicks: true, showErr: false, showSol: true,
+    truth: true, showTrace: true, maskOthers: false, specView: 'lines', detMode: 'data', undetLines: true, undetData: false, detView: 'original', detShowSel: false, showLines: true, showLabels: true, showTicks: true, showErr: false, showSol: true,
     stretch: 'asinh', cmap: 'magma', maxSigma: 8, half: 10, colorBy: 'z_true', filter: 'all', minContam: null,
     sortKey: 'source_id', sortDir: 1, detTraces: false, detLines: false, logOpen: false,
     search: '', pollErr: false, statusErr: false,
@@ -269,10 +269,8 @@
   }
   function writeHash() {
     const p = new URLSearchParams();
-    if (S.runId) p.set('run', S.runId);
     if (S.srcId != null) p.set('src', String(S.srcId));
     p.set('tab', S.tab);
-    p.set('cfg', S.cfg);
     const h = '#' + p.toString();
     if (h !== location.hash) history.replaceState(null, '', h);
   }
@@ -2035,17 +2033,19 @@
       wmin = Math.min(wmin, wr[0]);
       wmax = Math.max(wmax, wr[1]);
       if (S.specView === 'lines') {
-        const T = { x: [], y: [], h: [], c: [], s: [] };
+        const T = { x: [], y: [], h: [], c: [], s: [], o: [] };
         for (const ln of st.lines || []) {
           if (!marked(ln)) continue;
           const own = ln.owner === sid;
           if (!own && S.truth && S.maskOthers && (!runIsReal(S.run) || ln.owner != null)) continue;
           T.x.push(ln.wave); T.y.push(ln.dy); T.c.push(lineColorVal(ln.I, ln.Ie)); T.s.push(own ? 15 : 10);
           T.h.push(lineHover(ln, sid, null) + `<br>S/N ${(ln.I / ln.Ie).toFixed(1)}`);
+          T.o.push(ln.owner == null ? null : ln.owner);
         }
         if (T.x.length) {
           const g = specGeometry();
           data.push({ type: 'scatter', mode: 'markers', xaxis: xa, yaxis: ya, x: T.x, y: T.y, hovertext: T.h, hoverinfo: 'text', showlegend: false,
+            customdata: T.o, meta: 'hv',
             marker: { symbol: 'line-ns-open', size: T.s, color: T.c, colorscale: FLUX_SCALE, cmin: FLUX_LOG_RANGE[0], cmax: FLUX_LOG_RANGE[1],
               line: { width: 2.2 }, showscale: !fluxBarShown, colorbar: fluxColorbar(th, (g.dom[0][1] + g.dom[g.dom.length - 1][0]) / 2, g.dom[0][1] - g.dom[g.dom.length - 1][0]) } });
           kinds.push({ kind: 'lines', row: r });
@@ -2123,7 +2123,7 @@
           if (!byCol.has(m.c)) byCol.set(m.c, { x: [], y: [], h: [] });
           const T = byCol.get(m.c);
           T.x.push(m.x, m.x, null); T.y.push(y0, y1, null); T.h.push(m.h, m.h, '');
-          ann.push({ xref: xa, yref: ya, x: m.x, y: y1 - 0.15, xshift: dx[i], text: esc(m.name), textangle: -90, xanchor: 'center', yanchor: 'top',
+          ann.push({ xref: xa, yref: ya, x: m.x, y: y1 - 0.15, xshift: dx[i], text: m.c === LINE_RED ? `<b>${esc(m.name)}</b>` : esc(m.name), textangle: -90, xanchor: 'center', yanchor: 'top',
             showarrow: false, font: { size: fz(9), color: m.c } });
         }
         for (const [c, T] of byCol) {
@@ -2224,7 +2224,7 @@
         const namePx = String(it.text).length * 0.55 * fz(9.5) + 6;
         const yStop = Math.max(0.05, 0.99 - namePx / GEO.h1d);
         shapes.push({ type: 'line', xref: 'x5', yref: 'y5 domain', x0: it.x, x1: it.x, y0: 0, y1: yStop, line: { color: rgba(it.c, 0.75), width: 1, dash: 'dash' }, layer: 'below' });
-        ann.push({ xref: 'x5', yref: 'y5 domain', x: it.x, y: 0.99, text: esc(it.text), textangle: -90, xanchor: 'center', yanchor: 'top', xshift: dx1[i],
+        ann.push({ xref: 'x5', yref: 'y5 domain', x: it.x, y: 0.99, text: it.c === LINE_RED ? `<b>${esc(it.text)}</b>` : esc(it.text), textangle: -90, xanchor: 'center', yanchor: 'top', xshift: dx1[i],
           showarrow: false, font: { size: fz(9.5), color: it.c }, captureevents: true,
           hovertext: 'click: zoom to this line', name: 'zoomline' });
       });

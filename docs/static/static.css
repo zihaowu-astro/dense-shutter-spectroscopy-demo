@@ -11,3 +11,5 @@ body.static-mode #modalNew,
 body.static-mode #modalImport,
 body.static-mode .obsactions,
 body.static-mode #obsSimNote { display: none !important; }
+body.static-mode #tabSrcLabel { display: none !important; }
+body.static-mode .gd-open-btn { margin-left: auto; }

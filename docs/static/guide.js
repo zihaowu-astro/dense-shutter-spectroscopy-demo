@@ -13,6 +13,7 @@
   const PAPER_URL = 'https://arxiv.org/abs/2609.35423';
   const EXAMPLE = 10528;
   const CLICK_OTHER = 2702;
+  const DEFAULT_SOURCE = 12976;
   const ZOOM_HALF = 0.03;
   const STRIPS = () => [stripsRect()];
   const SPEC_2D = () => [elRect('#specViewSeg'), stripsRect()];
@@ -466,6 +467,25 @@
     demoToken++; if (cur) cursorShow(false);
     const f = returnFocus && returnFocus !== document.body && document.contains(returnFocus) ? returnFocus : $('#gdOpen');
     if (f && f.focus) f.focus({ preventScroll: true });
+    restoreDefaults().catch(() => {});
+  }
+
+  async function restoreDefaults() {
+    const tok = ++demoToken;
+    anchor = null;
+    marked = null;
+    detectorOriginal();
+    const t = document.querySelector('.tab[data-tab="spectra"]');
+    if (t && !t.classList.contains('active')) t.click();
+    setView('lines');
+    mapFull();
+    const row = document.querySelector(`#srcTbody tr[data-sid="${DEFAULT_SOURCE}"]`);
+    if (row && srcId() !== DEFAULT_SOURCE) row.click();
+    await scrollPane(false);
+    await until(() => srcId() === DEFAULT_SOURCE || !row, 5000);
+    await wait(400);
+    const gd = gdSpec();
+    if (gd && idx < 0 && tok === demoToken) await guiReset(gd);
   }
 
   function go(i) {
