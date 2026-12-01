@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dense-shutter spectroscopy</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='.35' y2='1'%3E%3Cstop offset='0' stop-color='%2330346c'/%3E%3Cstop offset='1' stop-color='%2312132b'/%3E%3C/linearGradient%3E%3CradialGradient id='g' gradientUnits='userSpaceOnUse' cx='24' cy='16' r='12'%3E%3Cstop offset='0' stop-color='%235ec962' stop-opacity='.22'/%3E%3Cstop offset='1' stop-color='%235ec962' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='s' gradientUnits='userSpaceOnUse' x1='9.6' y1='0' x2='27' y2='0'%3E%3Cstop offset='0' stop-color='%233b528b' stop-opacity='.5'/%3E%3Cstop offset='.4' stop-color='%2321918c'/%3E%3Cstop offset='.74' stop-color='%235ec962'/%3E%3Cstop offset='1' stop-color='%23fde725'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7.5' fill='url(%23b)'/%3E%3Crect width='32' height='32' rx='7.5' fill='url(%23g)'/%3E%3Crect x='.25' y='.25' width='31.5' height='31.5' rx='7.25' fill='none' stroke='%23fff' stroke-opacity='.1' stroke-width='.5'/%3E%3Cpath fill='url(%23s)' d='M9.6 9.4L27 5V11.5L9.6 12.9ZM9.6 14.25L27 12.75V19.25L9.6 17.75ZM9.6 19.1L27 20.5V27L9.6 22.6Z'/%3E%3Cg fill='%23fff'%3E%3Crect x='5.5' y='9' width='3.1' height='4.3' rx='1'/%3E%3Crect x='5.5' y='13.85' width='3.1' height='4.3' rx='1'/%3E%3Crect x='5.5' y='18.7' width='3.1' height='4.3' rx='1'/%3E%3C/g%3E%3Crect x='20' y='7' width='2' height='18' rx='1' fill='%23ff2d2d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/style.css">
+<link rel="stylesheet" href="static/static.css">
+<link rel="stylesheet" href="static/guide.css">
+</head>
+<body class="static-mode">
+
+<header id="topbar" hidden>
+  <div class="brand" title="Dense-shutter spectroscopy — JWST/NIRSpec MSA simulation viewer">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="logo-bg-b" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#30346c"/><stop offset="1" stop-color="#12132b"/></linearGradient>
+        <radialGradient id="logo-glow-b" gradientUnits="userSpaceOnUse" cx="24" cy="16" r="12"><stop offset="0" stop-color="#5ec962" stop-opacity=".22"/><stop offset="1" stop-color="#5ec962" stop-opacity="0"/></radialGradient>
+        <linearGradient id="logo-spec-b" gradientUnits="userSpaceOnUse" x1="9.6" y1="0" x2="27" y2="0"><stop offset="0" stop-color="#3b528b" stop-opacity=".5"/><stop offset=".4" stop-color="#21918c"/><stop offset=".74" stop-color="#5ec962"/><stop offset="1" stop-color="#fde725"/></linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="7.5" fill="url(#logo-bg-b)"/>
+      <rect width="32" height="32" rx="7.5" fill="url(#logo-glow-b)"/>
+      <rect x=".25" y=".25" width="31.5" height="31.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width=".5"/>
+      <path fill="url(#logo-spec-b)" d="M9.6 9.4L27 5V11.5L9.6 12.9ZM9.6 14.25L27 12.75V19.25L9.6 17.75ZM9.6 19.1L27 20.5V27L9.6 22.6Z"/>
+      <g fill="#fff"><rect x="5.5" y="9" width="3.1" height="4.3" rx="1"/><rect x="5.5" y="13.85" width="3.1" height="4.3" rx="1"/><rect x="5.5" y="18.7" width="3.1" height="4.3" rx="1"/></g>
+      <rect x="20" y="7" width="2" height="18" rx="1" fill="#ff2d2d"/>
+    </svg>
+    <span class="brand-name">Dense-shutter spectroscopy</span>
+  </div>
+  <span class="vsep" aria-hidden="true"></span>
+  <label class="runpick">Run <select id="runSelect" title="Select a run"></select></label>
+  <span id="statusPill" class="pill" hidden></span>
+  <span id="elapsed" class="elapsed"></span>
+  <span id="stageText" class="stage"></span>
+  <button id="btnLog" type="button" class="ghost" aria-expanded="false" title="Show the job log">Log ▸</button>
+  <button id="btnCancel" type="button" class="warn" hidden>Cancel</button>
+  <button id="btnDelete" type="button" class="danger" hidden>Delete</button>
+  <span class="spacer"></span>
+  <button id="btnImport" type="button" title="Import an existing simulation (and optionally a pipeline solution)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.75v7M5.25 7 8 9.75 10.75 7M2.75 10.5v1.75c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V10.5"/></svg>Import</button>
+  <button id="btnNew" type="button" class="primary" title="Simulate a new field from a catalog"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.25v9.5M3.25 8h9.5"/></svg>New run</button>
+</header>
+
+<section id="logPanel" hidden>
+  <div class="logbar">
+    <span id="logTitle">log</span>
+    <span id="logQueue" class="muted"></span>
+    <span class="spacer"></span>
+    <button id="btnLogRefresh" type="button" class="ghost small">Refresh</button>
+    <button id="btnLogClose" type="button" class="ghost small">Close</button>
+  </div>
+  <pre id="logPre"></pre>
+</section>
+
+<div id="layout">
+  <aside id="left">
+    <div class="sidebrand brand" id="sideBrand" title="Dense-shutter spectroscopy — JWST/NIRSpec MSA simulation viewer">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-bg-a" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#30346c"/><stop offset="1" stop-color="#12132b"/></linearGradient>
+          <radialGradient id="logo-glow-a" gradientUnits="userSpaceOnUse" cx="24" cy="16" r="12"><stop offset="0" stop-color="#5ec962" stop-opacity=".22"/><stop offset="1" stop-color="#5ec962" stop-opacity="0"/></radialGradient>
+          <linearGradient id="logo-spec-a" gradientUnits="userSpaceOnUse" x1="9.6" y1="0" x2="27" y2="0"><stop offset="0" stop-color="#3b528b" stop-opacity=".5"/><stop offset=".4" stop-color="#21918c"/><stop offset=".74" stop-color="#5ec962"/><stop offset="1" stop-color="#fde725"/></linearGradient>
+        </defs>
+        <rect width="32" height="32" rx="7.5" fill="url(#logo-bg-a)"/>
+        <rect width="32" height="32" rx="7.5" fill="url(#logo-glow-a)"/>
+        <rect x=".25" y=".25" width="31.5" height="31.5" rx="7.25" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width=".5"/>
+        <path fill="url(#logo-spec-a)" d="M9.6 9.4L27 5V11.5L9.6 12.9ZM9.6 14.25L27 12.75V19.25L9.6 17.75ZM9.6 19.1L27 20.5V27L9.6 22.6Z"/>
+        <g fill="#fff"><rect x="5.5" y="9" width="3.1" height="4.3" rx="1"/><rect x="5.5" y="13.85" width="3.1" height="4.3" rx="1"/><rect x="5.5" y="18.7" width="3.1" height="4.3" rx="1"/></g>
+        <rect x="20" y="7" width="2" height="18" rx="1" fill="#ff2d2d"/>
+      </svg>
+      <span class="brand-name">Dense-shutter spectroscopy</span>
+    </div>
+    <div class="panelhead">
+      <span class="panelttl">Sources</span>
+      <span id="visCount" class="count" title="visible / total" hidden></span>
+      <span class="spacer"></span>
+      <select id="dataSel" class="datasel" title="Data set">
+        <option value="sim" selected>Simulated from JADES</option>
+        <option value="go3215" disabled>GO 3215 Dark Horse</option>
+      </select>
+      <a id="csvLink" class="btnlink small off" href="#" download hidden title="Download the source summary table as CSV">CSV</a>
+    </div>
+    <div id="statsBar" class="statsbar"></div>
+    <div class="tablectl" hidden>
+      <input id="search" type="search" placeholder="Source ID…" autocomplete="off" spellcheck="false" title="Filter by source ID (Enter selects)">
+      <select id="filterSelect" title="Row filter"></select>
+    </div>
+    <div id="tableWrap">
+      <table id="srcTable" class="grid"><colgroup id="srcCols"></colgroup>
+        <thead id="srcThead"></thead>
+        <tbody id="srcPin"></tbody>
+        <tbody id="srcTbody"></tbody>
+      </table>
+      <div id="leftMsg" class="placeholder" hidden></div>
+    </div>
+    <div class="mapctl panelhead">
+      <span class="maptitle">Micro-Shutter Assembly (MSA)</span>
+      <label class="ctl" hidden>Color <select id="colorBy" title="Colour the shutters by"></select></label>
+      <span id="mapLegend" class="maplegend"></span>
+    </div>
+    <div id="msaMap"></div>
+  </aside>
+
+  <main id="main">
+    <nav class="tabs">
+      <button type="button" class="tab" data-tab="spectra"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 12h2.5l1.5-2 1.5 2 1.5-8.5 1.5 8.5 1.25-1.75L12.5 12h2"/></svg>Spectra</button>
+      <button type="button" class="tab" data-tab="detector"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="5.75" height="9" rx="1"/><rect x="8.75" y="3.5" width="5.75" height="9" rx="1"/></svg>Detector</button>
+      <button type="button" class="tab" data-tab="observation"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Observation</button>
+      <span id="tabSrcLabel" class="muted"></span>
+    </nav>
+
+    <section id="paneSpectra" class="pane">
+      <div id="srcHeader" class="srchead"></div>
+      <details id="solBox" hidden>
+        <summary id="solSummary">Pipeline solutions</summary>
+        <div id="topWrap"></div>
+      </details>
+      <div class="toolbar" id="specToolbar">
+        <span class="seg" id="specViewSeg" role="group" aria-label="2D view">
+          <button type="button" data-v="data">2D data</button><button type="button" data-v="lines">Detected lines</button>
+        </span>
+        <span class="tgroup" role="group" aria-label="Overlays">
+        <label class="toggle"><input type="checkbox" id="tglMask"> Mask lines from other sources</label>
+        <label class="toggle"><input type="checkbox" id="tglUndet"> Undetected lines</label>
+        <label class="toggle" id="solToggleWrap" hidden title="Overlay the selected pipeline solution: yellow ticks at its predicted lines"><input type="checkbox" id="tglSol" checked> Pipeline solution</label>
+        </span>
+        <span class="tgroup" role="group" aria-label="Display">
+          <label class="ctl" title="Brightest colour at this many times the per-pixel noise">Contrast <input type="range" id="maxSigma" min="2" max="60" step="1" value="8"> <span class="val"><span id="maxSigmaVal" class="num">8</span>σ</span></label>
+        </span>
+        <span class="tgroup" hidden>
+          <button id="btnResetZoom" type="button" hidden>Reset zoom</button>
+          <a id="stripsLink" class="btnlink off" href="#" download hidden title="Download this source's strips (image + per-column table per config) as FITS">Strips .fits</a>
+        </span>
+        <span id="specNote" class="muted"></span>
+      </div>
+      <div id="specWrap">
+        <div id="specFig"></div>
+        <div id="specEmpty" class="placeholder">Select a source in the table or on the MSA map.</div>
+        <div id="specLoading" class="loading" hidden><span class="loading-pill"><span class="spinner"></span>Rendering 2D spectra…</span></div>
+      </div>
+      <div id="hoverInfo" class="hoverinfo" hidden>&nbsp;</div>
+    </section>
+
+    <section id="paneDetector" class="pane" hidden>
+      <div class="toolbar">
+        <span class="seg" id="cfgButtons"></span>
+        <span class="seg" id="detViewSeg" role="group" aria-label="Detector view">
+          <button type="button" data-v="data">2D data</button><button type="button" data-v="lines">Detected lines</button>
+        </span>
+        <span class="seg" id="detRedSeg" role="group" aria-label="Image" title="Original: lines + continuum + sky + 0th-order images. Reduced: minus a running median along the dispersion direction (51 px, lines clipped), 0th orders masked">
+          <button type="button" data-v="original">Original</button><button type="button" data-v="reduced">Reduced</button>
+        </span>
+        <span class="tgroup" hidden>
+          <button id="btnDetZoomSrc" type="button" hidden title="Zoom both detectors to the selected source's trace">Zoom to source</button>
+          <button id="btnDetReset" type="button" hidden>Reset zoom</button>
+        </span>
+        <span class="tgroup" hidden>
+          <a id="fitsLink1" class="btnlink" href="#" download hidden title="SCI / MODEL / DQ extensions, ~38 MB, generated on request">NRS1 .fits</a>
+          <a id="fitsLink2" class="btnlink" href="#" download hidden title="SCI / MODEL / DQ extensions, ~38 MB, generated on request">NRS2 .fits</a>
+        </span>
+        <span id="detStatus" class="muted"></span>
+      </div>
+      <div id="detFigs">
+        <div class="detcell"><div id="detFig" class="detfig"></div>
+          <div id="detLoading" class="loading" hidden><span class="loading-pill"><span class="spinner"></span>Loading detector images…</span></div></div>
+      </div>
+      <div id="detInfo" class="hoverinfo" hidden>&nbsp;</div>
+    </section>
+
+    <section id="paneObservation" class="pane" hidden>
+      <form id="obsForm" class="obsform" novalidate>
+        <div class="obssec">
+          <h3>Exposure time</h3>
+          <p class="obsnote">Per configuration, in hours (decimals allowed; 0 = the grating is not observed). The noise scales as 1/&radic;t; 2 h gives a 5&sigma; point-source line flux of 6 &times; 10<sup>&minus;19</sup> erg s<sup>&minus;1</sup> cm<sup>&minus;2</sup>.</p>
+          <div class="obsgrid" id="obsExp"></div>
+        </div>
+        <div class="obssec">
+          <h3>Pointing</h3>
+          <div class="obsgrid">
+            <label for="obsRa">RA</label><input id="obsRa" type="number" step="0.0001"><span class="unit">deg</span><span></span>
+            <label for="obsDec">Dec</label><input id="obsDec" type="number" step="0.0001" min="-90" max="90"><span class="unit">deg</span><span></span>
+            <label for="obsPa">MSA position angle</label><input id="obsPa" type="number" step="0.01"><span class="unit">deg</span><span></span>
+          </div>
+        </div>
+        <div class="obssec">
+          <h3>Detector</h3>
+          <div class="obsgrid">
+            <label for="obsFake">Fake lines (cosmic rays)</label><input id="obsFake" type="number" min="0" step="1"><span class="unit">per configuration</span><span></span>
+            <label for="obsBad">Bad pixels</label><input id="obsBad" type="number" min="0" step="1000"><span class="unit">NRS1 + NRS2</span><span></span>
+          </div>
+        </div>
+        <div class="obssec">
+          <h3>Detection</h3>
+          <div class="obsgrid">
+            <label for="obsSnr">Detection threshold</label><input id="obsSnr" type="number" min="0.5" step="0.5"><span class="unit">S/N</span><span class="obshint">a line is detected when its S/N exceeds this</span>
+          </div>
+        </div>
+        <div class="obsactions">
+          <button type="button" id="obsApply" class="primary">Apply</button>
+          <button type="button" id="obsReset">Reset</button>
+          <span id="obsStatus" class="muted"></span>
+        </div>
+        <p class="obsnote" id="obsSimNote">Apply simulates the field again with these parameters (about 15 s) and replaces the current run. A new detection threshold alone applies at once.</p>
+        <p class="obsnote" id="obsStatic">Parameters of the simulated observation.</p>
+        <p class="obsnote" id="obsReal" hidden>Observed data: these are the parameters of the observation and cannot be changed.</p>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div id="modalNew" class="modal" hidden>
+  <form id="formNew" class="dialog" novalidate>
+    <h2>New simulation run</h2>
+    <div class="formgrid">
+      <label class="full">Catalog file <input type="file" id="nCatalog"></label>
+      <label class="full chk"><input type="checkbox" id="nUseDefault"> use default catalog (<code id="nDefaultPath">…</code>)</label>
+      <label class="full">Name <input type="text" id="nName" placeholder="defaults to the catalog file name" autocomplete="off"></label>
+      <label>RA [deg] <input type="number" id="nRa" step="any" value="53.06"></label>
+      <label>Dec [deg] <input type="number" id="nDec" step="any" value="-27.86"></label>
+      <label>PA [deg] <input type="number" id="nPa" step="any" value="31"></label>
+      <label>n_fake <input type="number" id="nFake" step="1" min="0" value="100"></label>
+      <label>n_bad_pixels <input type="number" id="nBad" step="1" min="0" value="20000"></label>
+      <span></span>
+      <label class="chk"><input type="checkbox" id="nCrds" checked> CRDS bad pixels</label>
+      <label class="chk"><input type="checkbox" id="nSecond" checked> second order</label>
+      <label class="chk"><input type="checkbox" id="nPosNoise" checked> position noise</label>
+    </div>
+    <div class="help">
+      <p><b>Required catalog columns:</b> <code>source_id, ra_sources, dec_sources, redshift, F444W, z_phot</code>
+        and the 15 line fluxes <code>OII3727, NeIII3868, Hgamma, Hbeta, OIII4960, OIII5008, NII6548, Halpha, NII6584, SII6716, SII6731, SIII9532, HeI, HPaB12818, HPaA18571</code>
+        in 10<sup>−19</sup> erg s<sup>−1</sup> cm<sup>−2</sup>; optional <code>reff</code> (arcsec).
+        Formats: ECSV, CSV, FITS or a fixed-width / whitespace text table.</p>
+      <p>Simulation only (sources are labelled with the truth): ~5 min for a full field, ~1 min for a small catalog. Jobs run one at a time.</p>
+    </div>
+    <div class="formerr" id="newErr" hidden></div>
+    <div class="actions">
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary" id="newSubmit">Create run</button>
+    </div>
+  </form>
+</div>
+
+<div id="modalImport" class="modal" hidden>
+  <form id="formImport" class="dialog narrow" novalidate>
+    <h2>Import an existing simulation</h2>
+    <div class="formgrid one">
+      <label>Simulation <select id="iIdent"></select></label>
+      <label>Pipeline solution (optional) <select id="iSol"></select></label>
+      <label>Name (optional) <input type="text" id="iName" placeholder="defaults to identifier · solution" autocomplete="off"></label>
+    </div>
+    <p class="help">Simulations are read from <code>simulate/simulated_results</code>, solutions from <code>pipeline_Bayesian</code>; nothing is copied.</p>
+    <div class="formerr" id="importErr" hidden></div>
+    <div class="actions">
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary" id="importSubmit">Import</button>
+    </div>
+  </form>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="vendor/plotly.min.js"></script>
+<script src="static/static_api.js"></script>
+<script src="static/app.js"></script>
+<script src="static/guide.js"></script>
+<script src="static/tips.js"></script>
+</body>
+</html>

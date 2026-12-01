@@ -1,0 +1,13 @@
+body.static-mode #btnNew,
+body.static-mode #btnImport,
+body.static-mode #btnCancel,
+body.static-mode #btnDelete,
+body.static-mode #btnLog,
+body.static-mode #logPanel,
+body.static-mode #stripsLink,
+body.static-mode #fitsLink1,
+body.static-mode #fitsLink2,
+body.static-mode #modalNew,
+body.static-mode #modalImport,
+body.static-mode .obsactions,
+body.static-mode #obsSimNote { display: none !important; }
